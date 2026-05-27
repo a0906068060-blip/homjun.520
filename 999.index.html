@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>THE GEOGRAPHY OF PRESSURE ｜ 臺灣遊蕩犬深度空間報告</title>
+    <!-- Bootstrap 5 Grid System -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Leaflet CSS -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600&family=Noto+Sans+TC:wght@300;400;500;700&family=Noto+Serif+TC:wght@300;600;900&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --bg-master: #FBFBFA; /* 頂級藝術紙白 */
+            --ink-black: #0D0E0E; /* 活字印刷濃墨 */
+            --mute-gray: #8A8B88; /* 沉思霧灰 */
+            --signal-red: #D92B34; /* 國際展演警示紅 */
+            --line-subtle: #E3E3E0; /* 隱形結構線 */
+        }
+
+        body {
+            background-color: var(--bg-master);
+            font-family: 'Noto Sans TC', sans-serif;
+            color: var(--ink-black);
+            line-height: 2;
+            padding: 8vw 0;
+            letter-spacing: 0.02em;
+            word-break: break-all;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* 頂級字體排版學 */
+        .editorial-meta {
+            font-family: 'Cinzel', serif;
+            font-size: 0.85rem;
+            letter-spacing: 0.4em;
+            color: var(--mute-gray);
+            margin-bottom: 2rem;
+            display: block;
+        }
+
+        h1 {
+            font-family: 'Noto Serif TC', serif;
+            font-size: clamp(3.2rem, 6.5vw, 7.5rem);
+            font-weight: 900;
+            letter-spacing: -0.04em;
+            line-height: 1.05;
+            margin-bottom: 3rem;
+        }
+
+        .curator-section {
+            border-top: 1px solid var(--ink-black);
+            padding-top: 2rem;
+            margin-top: 4rem;
+        }
+
+        .curator-label {
+            font-family: 'Cinzel', serif;
+            font-size: 0.75rem;
+            letter-spacing: 0.3em;
+            color: var(--mute-gray);
+        }
+
+        .curator-name {
+            font-size: 1.1rem;
+            font-weight: 700;
+            letter-spacing: 0.1em;
+            margin-top: 0.5rem;
+        }
+
+        .curator-name span {
+            color: var(--signal-red);
+        }
+
+        /* 大師級敘事敘事 */
+        .lead-paragraph {
+            font-family: 'Noto Serif TC', serif;
+            font-size: clamp(1.25rem, 2vw, 1.65rem);
+            font-weight: 300;
+            line-height: 2.1;
+            color: #2A2B2A;
+            text-align: justify;
+        }
+
+        /* 無邊框巨型資料碑 */
+        .metric-monolith {
+            padding: 3rem 0;
+            border-bottom: 1px solid var(--line-subtle);
+        }
+        
+        @media (min-width: 768px) {
+            .metric-monolith {
+                border-bottom: none;
+                border-right: 1px solid var(--line-subtle);
+                padding: 0 2.5rem;
+            }
+            .metric-monolith:last-child {
+                border-right: none;
+            }
+        }
+
+        .monolith-value {
+            font-family: 'Cinzel', serif;
+            font-size: clamp(3.5rem, 5vw, 5.5rem);
+            font-weight: 600;
+            line-height: 0.9;
+            letter-spacing: -0.02em;
+            margin-bottom: 1.5rem;
+        }
+        
+        .monolith-value.c-zh {
+            font-family: 'Noto Serif TC', serif;
+            font-weight: 600;
+        }
+
+        .monolith-value.highlight {
+            color: var(--signal-red);
+        }
+
+        .monolith-label {
+            font-size: 0.8rem;
+            font-weight: 500;
+            color: var(--mute-gray);
+            letter-spacing: 0.15em;
+            text-transform: uppercase;
+        }
+
+        /* 視覺化展覽廳 */
+        h2.gallery-title {
+            font-family: 'Noto Serif TC', serif;
+            font-size: 1.75rem;
+            font-weight: 600;
+            letter-spacing: -0.01em;
+            margin-bottom: 2rem;
+        }
+
+        .visual-frame {
+            position: relative;
+            background: #F2F2EE;
+            overflow: hidden;
+            border: 1px solid var(--line-subtle);
+        }
+
+        #map-canvas {
+            height: 650px;
+            width: 100%;
+            filter: grayscale(100%) contrast(1.08) brightness(0.98);
+            transition: filter 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        
+        #map-canvas:hover {
+            filter: grayscale(30%) contrast(1.05) brightness(1);
+        }
+
+        .chart-frame {
+            position: relative;
+            height: 650px;
+            width: 100%;
+            padding: 2.5rem 1.5rem 1.5rem 1.5rem;
+            background: #F5F5F2;
+        }
+
+        .caption-editorial {
+            font-size: 0.85rem;
+            color: var(--mute-gray);
+            line-height: 1.8;
+            margin-top: 1.5rem;
+            text-align: justify;
+        }
+        
+        .caption-editorial strong {
+            color: var(--ink-black);
+            font-family: 'Cinzel', serif;
+            letter-spacing: 0.1em;
+        }
+
+        /* Leaflet 彈出視窗大師級美化 */
+        .leaflet-popup-content-wrapper {
+            background: var(--ink-black) !important;
+            color: #FFF !important;
+            border-radius: 0px !important;
+            padding: 0.5rem;
+        }
+        .leaflet-popup-tip {
+            background: var(--ink-black) !important;
+        }
+
+        /* 隱藏原生捲軸 */
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: var(--bg-master); }
+        ::-webkit-scrollbar-thumb { background: #DDD; }
+        ::-webkit-scrollbar-thumb:hover { background: var(--mute-gray); }
+    </style>
+</head>
+<body>
+
+<div class="container-fluid px-4 px-md-5">
+    <!-- 頂部巨幕標題 (Master Manifesto Header) -->
+    <header class="row justify-content-between align-items-end mb-5 pb-5 gsap-hero">
+        <div class="col-xl-8 col-12">
+            <span class="editorial-meta">SPECTRUM OF STRAY / REPORT 2024</span>
+            <h1>臺灣遊蕩犬<br>空間與壓力分佈報告</h1>
+        </div>
+        <div class="col-xl-3 col-md-5 col-12 curator-section">
+            <div class="curator-label">DESIGN ARCHITECT & DATA CURATOR</div>
+            <div class="curator-name">蔡均紘 <span>TSAI JUN HUNG</span></div>
+        </div>
+    </header>
+
+    <!-- 引言區塊 (The Narrative Lead) -->
+    <section class="row my-5 py-5 gsap-lead">
+        <div class="col-xl-7 col-lg-9 col-12">
+            <p class="lead-paragraph">
+                本報告依據農業部「113年各縣市遊蕩犬估計數調查」之客觀數據，剖析臺灣流浪動物之地理分佈與城鄉壓力。透過去除視覺雜訊的極簡結構，我們旨在揭示隱藏於人口基數背後的資源不對等。這不僅是一份統計圖表，更是對當前動物福利與城鄉治理政策的深度叩問。
+            </p>
+        </div>
+    </section>
+
+    <!-- 三大巨型數據方碑 (The Monolith Metrics) -->
+    <section class="row my-5 py-5 border-top border-bottom border-dark gsap-metrics">
+        <div class="col-md-4 metric-monolith">
+            <div class="monolith-value">141,584</div>
+            <div class="monolith-label">Total Estimated Stray Population / 全國總量 (隻)</div>
+        </div>
+        <div class="col-md-4 metric-monolith">
+            <div class="monolith-value highlight">19,990</div>
+            <div class="monolith-label">Peak Volume Volume / 臺南市最高絕對值 (隻)</div>
+        </div>
+        <div class="col-md-4 metric-monolith">
+            <div class="monolith-value highlight">4.04</div>
+            <div class="monolith-label">Highest Density / 臺東縣人口壓力值 (每百人)</div>
+        </div>
+    </section>
+
+    <!-- 視覺化數據展演雙聯畫 (The Visual Diptych) -->
+    <section class="row g-5 my-5">
+        <!-- 空間地圖 -->
+        <div class="col-xl-6 col-12 gsap-gallery-item">
+            <h2 class="gallery-title">總量分佈：南重北輕的地理現實</h2>
+            <div class="visual-frame">
+                <div id="map-canvas"></div>
+            </div>
+            <div class="caption-editorial">
+                <strong>DIAGRAM 01 // SPATIAL AGGREGATION ANALYSIS.</strong> 圓點半徑對應各縣市遊蕩犬絕對數量。中南部（臺南市、嘉義縣、高雄市）形成極高密度的連續紅色光譜，清晰折射出廣大農業地理區塊在絕育政策與收容資源配置上面臨的結構性巨大挑戰。
+            </div>
+        </div>
+
+        <!-- 壓力圖表 -->
+        <div class="col-xl-6 col-12 gsap-gallery-item">
+            <h2 class="gallery-title">壓力指數：被忽視的偏鄉負荷</h2>
+            <div class="visual-frame">
+                <div class="chart-frame">
+                    <canvas id="editorialChart"></canvas>
+                </div>
+            </div>
+            <div class="caption-editorial">
+                <strong>DIAGRAM 02 // POPULATION STANDARDIZATION METRIC.</strong> 將遊蕩犬絕對數除以當地人口基數之標準化模型（每百人負荷率）。東部縱谷與西部農業大縣（臺東縣、嘉義縣、花蓮縣）顯著躍升為前三核心，揭示了邊緣群體在人犬衝突隱憂與動保資源分配不均的雙重失衡。
+            </div>
+        </div>
+    </section>
+</div>
+
+<!-- Core Engine Scripts -->
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+
+<script>
+    // 嚴謹的核心數據源
+    const dataset = [
+        { city: "臺東縣", count: 8551, rate: 4.04, lat: 22.7583, lng: 121.1444 },
+        { city: "嘉義縣", count: 16944, rate: 3.50, lat: 23.4518, lng: 120.2555 },
+        { city: "花蓮縣", count: 6983, rate: 2.20, lat: 23.9872, lng: 121.6016 },
+        { city: "南投縣", count: 9644, rate: 2.02, lat: 23.9037, lng: 120.6794 },
+        { city: "苗栗縣", count: 7403, rate: 1.38, lat: 24.5602, lng: 120.8214 },
+        { city: "屏東縣", count: 10024, rate: 1.26, lat: 22.6730, lng: 120.4870 },
+        { city: "臺南市", count: 19990, rate: 1.07, lat: 23.1417, lng: 120.2513 },
+        { city: "基隆市", count: 3112, rate: 0.86, lat: 25.1276, lng: 121.7392 },
+        { city: "彰化縣", count: 9313, rate: 0.75, lat: 24.0518, lng: 120.5393 },
+        { city: "雲林縣", count: 4934, rate: 0.75, lat: 23.7092, lng: 120.4313 },
+        { city: "澎湖縣", count: 520, rate: 0.48, lat: 23.5711, lng: 119.5804 },
+        { city: "新竹縣", count: 2396, rate: 0.41, lat: 24.8383, lng: 121.0177 },
+        { city: "高雄市", count: 10200, rate: 0.37, lat: 22.6273, lng: 120.3014 },
+        { city: "宜蘭縣", count: 1630, rate: 0.36, lat: 24.7021, lng: 121.7378 },
+        { city: "桃園市", count: 7893, rate: 0.34, lat: 24.9936, lng: 121.3010 },
+        { city: "嘉義市", count: 906, rate: 0.34, lat: 23.4801, lng: 120.4491 },
+        { city: "臺中市", count: 8542, rate: 0.30, lat: 24.1477, lng: 120.6736 },
+        { city: "新北市", count: 9982, rate: 0.25, lat: 25.0113, lng: 121.4617 },
+        { city: "連江縣", count: 26, rate: 0.19, lat: 26.1603, lng: 119.9517 },
+        { city: "金門縣", count: 167, rate: 0.12, lat: 24.4491, lng: 118.3184 },
+        { city: "新竹市", count: 516, rate: 0.11, lat: 24.8138, lng: 120.9675 },
+        { city: "臺北市", count: 1908, rate: 0.08, lat: 25.0330, lng: 121.5654 }
+    ];
+
+    // GSAP 絲綢流體進場微動效
+    const tl = gsap.timeline();
+    tl.from(".gsap-hero", { y: 50, opacity: 0, duration: 1.6, ease: "power4.out" })
+      .from(".gsap-lead", { y: 30, opacity: 0, duration: 1.4, ease: "power3.out" }, "-=1.0")
+      .from(".gsap-metrics", { scaleY: 0, transformOrigin: "top center", opacity: 0, duration: 1.2, ease: "power2.out" }, "-=0.8")
+      .from(".gsap-gallery-item", { y: 60, opacity: 0, duration: 1.5, stagger: 0.2, ease: "power4.out" }, "-=0.8");
+
+    // Leaflet 美術館底圖配置
+    const map = L.map('map-canvas', { scrollWheelZoom: false, zoomControl: false }).setView([23.65, 120.96], 7.5);
+    L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', {
+        maxZoom: 20
+    }).addTo(map);
+
+    // 數據圓點渲染（極簡墨色與訊號紅）
+    dataset.forEach(item => {
+        let radius = Math.max(5, Math.sqrt(item.count) / 6.5); 
+        let isHigh = item.count >= 10000;
+        let mainColor = isHigh ? '#D92B34' : '#1A1B1B';
+        let fillOpacity = isHigh ? 0.85 : 0.45;
+        
+        let marker = L.circleMarker([item.lat, item.lng], {
+            radius: radius,
+            fillColor: mainColor,
+            color: mainColor,
+            weight: 1,
+            opacity: fillOpacity,
+            fillOpacity: fillOpacity
+        }).addTo(map);
+
+        marker.bindPopup(`
+            <div style="font-family:'Noto Sans TC'; font-size:12px; line-height:1.6; letter-spacing:0.05em;">
+                <b style="font-size:14px; display:block; margin-bottom:4px; font-family:'Noto Serif TC';">${item.city}</b>
+                絕對總數: <span style="color:#FF4D4D">${item.count.toLocaleString()}</span> 隻<br>
+                壓力係數: ${item.rate} %
+            </div>
+        `);
+    });
+
+    // Chart.js 頂級報紙印刷體風格圖表
+    const ctx = document.getElementById('editorialChart').getContext('2d');
+    Chart.defaults.font.family = "'Noto Sans TC', sans-serif";
+    Chart.defaults.color = '#8A8B88';
+
+    new Chart(ctx, {
+        type: 'bar',
+        data: {
+            labels: dataset.map(d => d.city),
+            datasets: [{
+                data: dataset.map(d => d.rate),
+                backgroundColor: dataset.map((d, i) => i < 3 ? '#D92B34' : '#1A1B1B'),
+                barThickness: 5, // 極細條，呈現極簡線條美學
+                borderRadius: 0
+            }]
+        },
+        options: {
+            indexAxis: 'y',
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: { display: false },
+                tooltip: {
+                    backgroundColor: '#0D0E0E',
+                    titleFont: { family: "'Noto Serif TC', serif", size: 14, weight: '600' },
+                    bodyFont: { size: 12 },
+                    padding: 15,
+                    cornerRadius: 0,
+                    displayColors: false,
+                    callbacks: {
+                        label: function(context) {
+                            let item = dataset[context.dataIndex];
+                            return ` 每百人負擔率: ${item.rate} 隻 (總計: ${item.count.toLocaleString()})`;
+                        }
+                    }
+                }
+            },
+            scales: {
+                x: { 
+                    grid: { display: false },
+                    border: { display: false },
+                    ticks: { display: false }
+                },
+                y: { 
+                    grid: { display: false },
+                    border: { display: false },
+                    ticks: { 
+                        font: { size: 11, weight: '500' },
+                        color: '#0D0E0E'
+                    }
+                }
+            },
+            animation: {
+                duration: 2200,
+                easing: 'easeOutQuart'
+            }
+        }
+    });
+</script>
+</body>
+</html>
